@@ -499,7 +499,7 @@ After all Phase B candidates complete, choose one model from the `arena cross-ju
 --- to
 Don't spawn it while candidates are still writing.
 --- replace
-After all Phase B candidates complete, choose one model from the `arena cross-judge pool` role: {{role:arena cross-judge pool}}. Spawn one judge with `agent: "explore"`, which can't edit files. The judge is never from the parent's family. A family is the model's vendor, not the provider that serves it, so `opencode/claude-opus-5-5` and `claude-agent/opus` are both Claude. Try the pool's entries from another family, in order. The session model never judges, because it is the parent's own. If the `subagent` tool rejects an entry, move to the next. If no entry runs, skip the judge, pick the base alone in Phase D, and say so. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
+After all Phase B candidates complete, choose one model from the `arena cross-judge pool` role: {{role:arena cross-judge pool}}. Spawn one judge with `agent: "explore"`, which can't edit files. The judge is the first entry in that order that isn't the session's own model, so the order is the user's preference. A model counts as the session's own whichever provider serves it, so `opencode/claude-opus-5-5` and `claude-agent/opus` are the same model. The session model never judges, because it is the parent's own. If the `subagent` tool rejects an entry, move to the next. If no entry runs, skip the judge, pick the base alone in Phase D, and say so. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
 --- end
 
 === skills/swarm/SKILL.md
@@ -873,4 +873,11 @@ Check the diff against the base branch and remove
 The why skill spawns
 --- replace
 The `why` skill spawns
+--- end
+
+=== docs/guide/04-design.md
+--- find
+A read-only judge from a different model family scores every candidate against a rubric. When no model from another family can run, the coordinator skips the judge and picks the base itself.
+--- replace
+A read-only judge, the first model in your `arena cross-judge pool` that isn't the session's own, scores every candidate against a rubric. A model from another vendor gives the most independent check. When no pool entry can run, the coordinator skips the judge and picks the base itself.
 --- end

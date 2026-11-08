@@ -92,6 +92,36 @@ export const SCENARIOS = [
     },
   },
   {
+    // The pool's order is the preference: a Claude session still gets the Claude model listed first.
+    name: "arena-judge",
+    profiles: ["real"],
+    command: "arena",
+    text: "write clamp(value, min, max) in src/clamp.js, with one test file. this is small, so one short candidate per runner, and keep the rationale to a few lines. leave the result uncommitted in the working tree.",
+    maxMinutes: 25,
+    roles: {
+      "arena runners": ["claude-agent/opus#high", "claude-agent/sonnet#xhigh"],
+      "arena cross-judge pool": ["claude-agent/fable#high", "opencode-go/deepseek-v4.1-flash#high", "claude-agent/opus#high", "claude-agent/sonnet#xhigh"],
+    },
+    seed({ write }) {
+      write("package.json", JSON.stringify({ name: "clamp", type: "module", scripts: { test: "node --test" } }, null, 2))
+    },
+    check(context, check) {
+      const { parent, children, roles, directory, sh } = context
+      const spawns = calls(parent, "subagent")
+      const runners = spawns.filter((call) => call.input.agent === "general")
+      const judges = spawns.filter((call) => call.input.agent === "explore")
+      const runnerModels = runners.map((call) => call.input.model)
+      check("ran a candidate on each runner model", roles["arena runners"].every((model) => runnerModels.includes(model)), runnerModels)
+      check("spawned exactly one judge", judges.length === 1, spawns.map((call) => `${call.input.agent}:${call.input.model}`))
+      check("the judge is the first pool entry, in a Claude session", judges[0]?.input.model === "claude-agent/fable#high", judges[0]?.input.model)
+      const ran = children.find((child) => child.agents.includes("explore") && child.model?.id === "fable")
+      check("Fable really ran as the judge", Boolean(ran), children.map((child) => `${child.agents}:${child.model?.id}`))
+      check("the synthesis reports the judge's verdict", /judge/i.test(parent.finalText), parent.finalText.slice(0, 300))
+      const result = sh(directory, "node", "--input-type=module", "-e", `import {clamp} from "./src/clamp.js"; console.log(clamp(5, 0, 3), clamp(-1, 0, 3), clamp(2, 0, 3))`)
+      check("the synthesized artifact works", result === "3 0 2", result)
+    },
+  },
+  {
     // Config writes: reads models, asks with the question tool, and shows the settings it proposes.
     name: "setup",
     command: "setup-pstack",

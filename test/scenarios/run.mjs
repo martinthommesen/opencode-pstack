@@ -7,7 +7,7 @@
 //   node test/scenarios/run.mjs --profile real --only bugfix
 
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { REPO } from "../harness.mjs"
@@ -149,14 +149,33 @@ async function waitForRun(sessionID, limits, policy, record) {
   }
 }
 
+/**
+ * A global install registers the same plugin ID, and a project config can't turn off only one of two
+ * plugins that share an ID. So scenarios load a copy of this checkout under its own ID, and turn off
+ * `pstack` for their folders only.
+ */
+function stagePlugin(root) {
+  const directory = join(root, "plugin-under-test")
+  for (const path of ["src", "generated", "package.json"]) cpSync(join(REPO, path), join(directory, path), { recursive: true })
+  symlinkSync(join(REPO, "node_modules"), join(directory, "node_modules"))
+  const entry = join(directory, "src/index.ts")
+  const source = readFileSync(entry, "utf8")
+  if (!source.includes('id: "pstack",')) throw new Error("src/index.ts no longer declares the pstack plugin ID")
+  writeFileSync(entry, source.replace('id: "pstack",', 'id: "pstack-under-test",'))
+  return directory
+}
+
+/** Prove the scenario measures this checkout, not a published copy. */
 function waitForPlugin(directory) {
   const deadline = Date.now() + 90_000
+  let path
   while (Date.now() < deadline) {
-    const commands = api(`GET /api/command?location[directory]=${encodeURIComponent(directory)}`) ?? []
-    if (commands.some((command) => command.name === "poteto-mode")) return
+    const skills = api(`GET /api/skill?location[directory]=${encodeURIComponent(directory)}`) ?? []
+    path = skills.find((skill) => skill.id === "pstack-arena")?.path
+    if (path?.startsWith(`${pluginUnderTest}/`)) return
     execFileSync("sleep", ["1"])
   }
-  throw new Error(`pstack did not load in ${directory}`)
+  throw new Error(`pstack from ${pluginUnderTest} did not load in ${directory}. Last path: ${path}`)
 }
 
 /** Flatten an export into what the checks read. */
@@ -201,7 +220,7 @@ async function runScenario(scenario, root) {
   const worktrees = join(root, "worktrees")
   const config = {
     $schema: "https://opencode.ai/config.json",
-    plugins: [{ package: REPO, options: { roles: rolesFor(profile) } }],
+    plugins: ["-pstack", { package: pluginUnderTest, options: { roles: { ...rolesFor(profile), ...scenario.roles } } }],
     experimental: { subagent_depth: 3, todo: true },
     worktree: { directory: worktrees },
     // Keep the agents inside this run's folder, and away from real remotes.
@@ -212,6 +231,7 @@ async function runScenario(scenario, root) {
       { action: "external_directory", resource: `${tmpdir()}/**`, effect: "allow" },
       { action: "shell", resource: "gh *", effect: "deny" },
       { action: "edit", resource: `${REPO}/**`, effect: "deny" },
+      { action: "edit", resource: `${pluginUnderTest}/**`, effect: "deny" },
       { action: "webfetch", resource: "*", effect: "deny" },
       { action: "websearch", resource: "*", effect: "deny" },
       ...(scenario.permissions ?? []),
@@ -236,7 +256,7 @@ async function runScenario(scenario, root) {
   const exports = ids.map(exportSession)
   const parent = summarize(exports[0])
   const children = exports.slice(1).map(summarize)
-  const context = { directory, root, parent, children, all: [parent, ...children], record, outcome, profile, roles: rolesFor(profile), ref, sh, existsSync, readFileSync, session }
+  const context = { directory, root, parent, children, all: [parent, ...children], record, outcome, profile, roles: { ...rolesFor(profile), ...scenario.roles }, ref, sh, existsSync, readFileSync, session }
   const checks = []
   const check = (name, ok, detail = "") => checks.push({ name, ok: Boolean(ok), detail: String(detail).slice(0, 400) })
   try {
@@ -282,6 +302,7 @@ function tallyByModel(exports) {
 const only = option("only")?.split(",")
 const selected = SCENARIOS.filter((scenario) => (only ? only.includes(scenario.name) : scenario.profiles?.includes(profileName) ?? true))
 const root = realpathSync(mkdtempSync(join(tmpdir(), "pstack-scenario-")))
+const pluginUnderTest = stagePlugin(root)
 const outDir = join(REPO, ".scenario-runs", `${profileName}-${new Date().toISOString().replace(/[:.]/g, "-")}`)
 mkdirSync(outDir, { recursive: true })
 

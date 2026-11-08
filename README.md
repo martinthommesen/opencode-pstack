@@ -95,6 +95,7 @@ The text is generated from upstream, so it stays close. These parts changed beca
 | Cloud agents on their own VMs | Background subagents in git worktrees |
 | Transcript files | `opencode session list` and `opencode session export` |
 | `/how`, `how` | `/how` to type, and `pstack-how` as the skill ID, so your own `how` skill can't hijack routing |
+| The cross-judge must be from another model family | The first entry in `arena cross-judge pool` that isn't the session's own model, so the order is your preference. Put a model from another vendor first for the most independent check |
 
 Some of that costs you something:
 
