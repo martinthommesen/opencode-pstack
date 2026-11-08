@@ -1,0 +1,855 @@
+This file holds sentence-level changes to upstream text. The format is documented in patches.mjs.
+
+=== skills/poteto-mode/SKILL.md
+--- find
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
+--- replace
+Bundled skills have IDs that start with `pstack-`. Load one with the `skill` tool. `poteto-agent` delegates already carry this text in their system prompt, so never paste it or its path into a brief.
+--- end
+--- find
+Cite only principles whose leaf SKILL.md you read this session.
+--- replace
+Cite only principles whose leaf skill you loaded this session.
+--- end
+--- find
+- About to `AskQuestion` on a
+--- replace
+- About to use the `question` tool on a
+--- end
+--- find
+Agent-facing prose also follows the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).
+--- replace
+Agent-facing prose also follows the Authoring a skill playbook (`playbooks/authoring-a-skill.md`).
+--- end
+--- find
+- Before commit → the `deslop` skill from the `cursor-team-kit` plugin (`/deslop`).
+--- replace
+- Before commit → the `deslop` skill.
+--- end
+--- find
+`cursor-team-kit` publishes `control-cli` (CLIs and TUIs) and `control-ui` (browser / Electron / web UIs).
+--- replace
+`control-cli` covers CLIs and TUIs, and `control-ui` covers browser, Electron, and web UIs.
+--- end
+--- find
+→ the **Babysit** playbook (`playbooks/babysit.md`), not Cursor's built-in babysit skill, whose description matches the same words. Never triggered
+--- replace
+→ the **Babysit** playbook (`playbooks/babysit.md`). Never triggered
+--- end
+--- find all
+"/loop until X"
+--- replace
+"/goal X"
+--- end
+--- find
+going offline, a Cursor restart, or imminent
+--- replace
+going offline, an OpenCode restart, or imminent
+--- end
+--- find
+Each leaf is the **principle-<title>** skill, with the title
+--- replace
+Each leaf is the **pstack-principle-<title>** skill, with the title
+--- end
+--- find
+Respect what the skill prescribes, don't override to `poteto-agent`.
+--- replace
+Respect what the skill prescribes, don't override to `poteto-agent`. If the `subagent` tool is missing, or refuses a spawn because of the depth limit (`experimental.subagent_depth`), do the work yourself and say so.
+--- end
+--- from
+**Defaults for every `Task` call.**
+--- to
+Prose and judgment read `judgment and prose`.
+--- replace
+**Defaults for every `subagent` call.** `background: true` (a steer or resume of a running agent too, because a foreground call holds your turn while other reports wait), file pointers not inlined context, and an explicit model per role. Code delegates tier by difficulty. The hardest changes (cross-cutting design, gnarly concurrency, subtle algorithms) go to the `hardest tasks` role, whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Trivial mechanical edits go to your fast code model. Each code playbook's model comes from its role (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`). Prose and judgment use `judgment and prose`. `/setup-pstack` sets these values, and the routed skills (`how`, `why`, `arena`, `swarm`, `architect`, `interrogate`, `reflect`) use their own roles from the same table:
+
+{{roles:table}}
+--- end
+--- from
+**Match the model to the job.**
+--- to
+Say so in both cases.
+--- replace
+**Match the model to the job.** Before each spawn, start from the role's model and pick the reasoning level the job needs, which is the part of the model after `#`. The `/setup-pstack` budget sets each role's starting level. Raise it one step, up to `max`, for the hardest or subtlest work. Lower it one step for judgment and two or more steps for routine work. Verification is the exception and stays on the `swarm workers` model and level. Change only the variant and keep the provider and model the role names, so a diverse panel stays diverse. If the model has no variant at that level, use its nearest one. A role on the session model stays there: omit `model`. If the `subagent` tool rejects the adjusted value, use the role's own value and say so. If it rejects that too, omit `model` so the subagent runs on the session model, and say so.
+--- end
+
+=== skills/poteto-mode/playbooks/autonomous-run.md
+--- from
+2. Pick the wake mechanism using Cursor's `/loop` command
+--- to
+per the Subagents section.
+--- replace
+2. Arm the wake mechanism. For an exit condition you can check, start a goal from the shell: `opencode api session.command --param sessionID="$OPENCODE_SESSION_ID" --data "$(jq -n --arg text '<exit condition>' '{name:"goal",text:$text}')"`. OpenCode's built-in `/goal` then has a reviewer check the conversation against the objective at the end of each turn and tell you to continue until it's met. The reviewer only trusts evidence it can see, so show command output. An event to watch (CI, a merge, a ref advancing) gets a background `shell` watcher, whose exit wakes you. With no event, use a background `sleep`, sized to when the result is worth re-checking, and rearm it each time it wakes you. Treat a background wait as lost if the OpenCode service restarts. Pick each subagent's reasoning level and fast or standard speed for the job, per the Subagents section.
+--- end
+
+=== skills/poteto-mode/playbooks/bug-fix.md
+--- find
+Drive a long or stubborn hunt with Cursor's `/loop` command.
+--- replace
+Drive a long or stubborn hunt under a goal, per step 2 of `playbooks/autonomous-run.md`.
+--- end
+
+=== skills/poteto-mode/playbooks/visual-parity.md
+--- find
+`/loop` per component until the diff is zero.
+--- replace
+Repeat per component until the diff is zero.
+--- end
+
+=== skills/poteto-mode/playbooks/shipping.md
+--- find
+One verifier per PR, each a Cursor cloud agent, runs
+--- replace
+One verifier per PR, each a background `poteto-agent` in its own worktree, runs
+--- end
+--- find
+(`scripts/watch-pr/watch-pr --queued-stack --stack-prs <bottom-to-top>`) under `/loop` until it reports
+--- replace
+(`scripts/watch-pr/watch-pr --queued-stack --stack-prs <bottom-to-top>`) as a background `shell` command, rearmed each time it exits, until it reports
+--- end
+
+=== skills/poteto-mode/playbooks/autopilot-full.md
+--- find
+Each owner is a Cursor cloud agent that builds
+--- replace
+Each owner is a background `poteto-agent` in its own worktree that builds
+--- end
+--- find
+(the `deslop` skill from the `cursor-team-kit` plugin (`/deslop`))
+--- replace
+(the `deslop` skill)
+--- end
+--- find
+arm `/loop 1h` to audit
+--- replace
+arm an hourly audit tick, a background `shell` running `sleep 3600` that you rearm after each tick, to audit
+--- end
+
+=== skills/poteto-mode/playbooks/multi-phase-plan.md
+--- find
+arm the audit tick as `/loop 1h` with the tick prompt below.
+--- replace
+arm the audit tick, a background `shell` running `sleep 3600`. Each time it wakes you, run the tick prompt below and arm the next one.
+--- end
+--- find
+Use the run's built-in PR tool when it has one, else `origin pr create
+--- replace
+Run `origin pr create
+--- end
+--- find
+Each live lane runs on its own cloud VM at the PR head.
+--- replace
+Each live lane runs in its own worktree at the PR head, with its own ports.
+--- end
+
+=== skills/poteto-mode/playbooks/orchestrate.md
+--- find
+Keep the program's state in the Project tracker (`notes.md`) and the Project store.
+--- replace
+Keep the program's state in one tracker file (`notes.md`) outside the worktrees that workers write to.
+--- end
+--- from
+Watch each PR with PR and CI event subscriptions
+--- to
+between agents.
+--- replace
+Each PR's owner watches its own PR per `playbooks/babysit.md`, and its report wakes you. Call no scripts yourself, run no polling loops, and never relay messages or status between agents.
+--- end
+--- from
+Run workers on a new cloud VM (`environment: "cloud"`)
+--- to
+or auth that exists only here.
+--- replace
+Run each worker in its own worktree (`tools.opencode.worktree_create` in `execute`, or `git worktree add`). Worktrees share this machine, so give each worker its own ports, and run one at a time any worker that needs a simulator or a single running app.
+--- end
+--- find
+**Fork when new work needs a worker's built state,** such as
+--- replace
+**Continue an existing worker (pass its `sessionID` to the `subagent` tool) when new work needs its built state,** such as
+--- end
+
+=== skills/poteto-mode/playbooks/babysit.md
+--- find
+ This playbook replaces Cursor's built-in babysit skill for these requests, so do not route there even though its description matches the same words.
+--- replace
+--- end
+--- find
+Run `drive` and `background` under `/loop` in dynamic mode.
+--- replace
+Run the watcher for `drive` and `background` as a background `shell` command, whose exit wakes you.
+--- end
+
+=== skills/poteto-mode/playbooks/opening-a-pr.md
+--- from
+**Built-in PR tool.** When the run provides
+--- to
+when the run has no such tool.
+
+--- replace
+--- end
+--- find
+Without a built-in PR tool, per the resolved forge, create
+--- replace
+Per the resolved forge, create
+--- end
+--- find
+A built-in PR tool can default to draft, so set `draft: false` on every creation call through it. With Origin
+--- replace
+With Origin
+--- end
+--- find
+mark it ready through the PR tool, or run `origin pr ready
+--- replace
+mark it ready with `origin pr ready
+--- end
+
+=== skills/poteto-mode/playbooks/session-pickup.md
+--- from
+A local transcript under the active workspace's
+--- to
+a cloud-agent URL, or a pushed branch.
+--- replace
+A prior session in this project (`opencode session list --format json`, then `opencode session export <id>` into a scratch file. Stay within this project's sessions, and never read OpenCode's database directly), or a pushed branch.
+--- end
+
+=== skills/poteto-mode/playbooks/eval.md
+--- from
+Read each candidate's local transcript under the active workspace's
+--- to
+private chats from unrelated projects.
+--- replace
+Export each candidate's session with `opencode session export <id>` into a scratch file. Stay within this project's sessions, and never read OpenCode's database directly.
+--- end
+
+=== skills/poteto-mode/playbooks/worktree-cleanup.md
+--- find
+misses one that lives at `.cursor/worktrees/myrepo/x` (principle-encode-lessons-in-structure)
+--- replace
+misses one that lives in OpenCode's data directory (principle-encode-lessons-in-structure)
+--- end
+--- find
+`~/Library/Application Support/Cursor` (`state.vscdb.backup`, and `snapshots/roots/<root>` where a `<root>` named for a folder you opened as a workspace balloons), package caches
+--- replace
+package caches
+--- end
+
+=== skills/poteto-mode/playbooks/authoring-a-skill.md
+--- find
+1. Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).
+--- replace
+1. Follow OpenCode's skill format (https://opencode.ai/docs/skills). If this install has a `skill-creator` skill, use it.
+--- end
+
+=== skills/poteto-mode/scripts/worktree-audit.sh
+--- from
+# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
+--- to
+transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+
+--- replace
+--- end
+--- from
+	# Most recent chat whose transcript operated in this worktree.
+--- to
+			last=$(fmt_day "$last_ts" 2>/dev/null); fi
+	fi
+
+--- replace
+	# Most recent OpenCode session that ran in this worktree.
+	last="-"; last_ts=0
+	if command -v opencode >/dev/null 2>&1; then
+		updated=$(opencode api session.list --param directory="$wt" --param limit=1 --param order=desc 2>/dev/null \
+			| jq -r '(.data // .)[0].time.updated // 0' 2>/dev/null)
+		if [ -n "$updated" ] && [ "$updated" -gt 0 ] 2>/dev/null; then
+			last_ts=$(( updated / 1000 ))
+			last=$(fmt_day "$last_ts" 2>/dev/null)
+		fi
+	fi
+
+--- end
+
+=== skills/poteto-mode/scripts/package.json
+--- find
+@cursor-skill/poteto-mode-tools
+--- replace
+@opencode-pstack/poteto-mode-tools
+--- end
+
+=== skills/poteto-mode/scripts/bun.lock
+--- find
+@cursor-skill/poteto-mode-tools
+--- replace
+@opencode-pstack/poteto-mode-tools
+--- end
+
+=== skills/how/SKILL.md
+--- from
+Every spawn is a Task subagent with
+--- to
+per the Subagents section of the **poteto-mode** skill.
+--- replace
+Every spawn is a `subagent` call with `agent: "explore"`, which can't edit files. Explorers use the `how explorer` role ({{role:how explorer}}), and every explainer uses the `how explainer` role ({{role:how explainer}}). If the `subagent` tool rejects a model, omit `model` and say so. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+--- end
+
+=== skills/how/references/explainer-prompt.md
+--- find
+Use Read, Grep, and Glob as needed.
+--- replace
+Use read, grep, and glob as needed.
+--- end
+
+=== skills/why/SKILL.md
+--- from
+Each spawn below names a role line in the `pstack-models.mdc` rule and a default.
+--- to
+per the Subagents section of the **poteto-mode** skill.
+--- replace
+Each spawn below names a role. Investigators use the `why investigators` role ({{role:why investigators}}), and the synthesizer uses the `why synthesizer` role ({{role:why synthesizer}}). If the `subagent` tool rejects a model, omit `model` and say so. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+--- end
+--- from
+Every spawn is `generalPurpose` with `readonly: false` (agent mode).
+--- to
+Investigators still shouldn't write anything.
+--- replace
+Every spawn uses `agent: "general"`, so the MCP-backed investigators and the synthesizer's citation spot-checks keep their tools. Investigators still shouldn't write anything.
+--- end
+--- from
+Before spawning investigators, list the available MCPs from the Cursor environment.
+--- to
+for enabled MCP servers.
+--- replace
+Before spawning investigators, list the available MCP servers. MCP tools are reached through `execute`, so call `search({})` there to list their namespaces, or run `opencode mcp list`.
+--- end
+
+=== skills/reflect/SKILL.md
+--- from
+Before fanning out, find this conversation's transcript
+--- to
+pass a tight digest of the session instead.
+--- replace
+Before fanning out, export this session into a scratch file outside the repo:
+
+```bash
+opencode session export "$OPENCODE_SESSION_ID" > <scratch-file>
+```
+
+Stay within this session. Don't read other projects' sessions or OpenCode's database. If the export fails, pass a tight digest of the session instead.
+--- end
+--- find
+One message, three `Task` calls, `subagent_type: generalPurpose`, agent mode (`readonly: false`). Reviewers need MCP access to look up the tickets, chat threads, and observability traces the transcript references, and readonly strips MCPs.
+--- replace
+One message, three `subagent` calls, `agent: "general"`, `background: true`. Reviewers need MCP access to look up the tickets, chat threads, and observability traces the transcript references.
+--- end
+--- from
+Each reviewer and the synthesizer name a role line in the `pstack-models.mdc` rule and a default.
+--- to
+per the Subagents section of the **poteto-mode** skill.
+--- replace
+Each reviewer and the synthesizer name a role. Set `model` to its value. If the `subagent` tool rejects a model, omit `model` and say so. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+--- end
+--- from
+| Lens | Role line | Default `model` | Prompt template |
+--- to
+| `references/divergent-reviewer.md` |
+--- replace
+| Lens | Role | `model` | Prompt template |
+|---|---|---|---|
+| Judgment | `reflect judgment, divergent, synthesizer` | {{role:reflect judgment, divergent, synthesizer}} | `references/judgment-reviewer.md` |
+| Tooling | `reflect tooling` | {{role:reflect tooling}} | `references/tooling-reviewer.md` |
+| Divergent | `reflect judgment, divergent, synthesizer` | {{role:reflect judgment, divergent, synthesizer}} | `references/divergent-reviewer.md` |
+--- end
+--- find
+One `Task` call, `subagent_type: generalPurpose`, `model` from the `reflect judgment, divergent, synthesizer` line (default `claude-opus-5-5-xhigh`), agent mode (`readonly: false`). It spot-verifies citations through MCP, and readonly strips MCPs.
+--- replace
+One `subagent` call, `agent: "general"`, with the `reflect judgment, divergent, synthesizer` role ({{role:reflect judgment, divergent, synthesizer}}). It spot-verifies citations through MCP.
+--- end
+--- find
+Never edit a skill under `plugins/cache/`. Before approval, show its destination, `.cursor/skills/<skill>/` or `~/.cursor/skills/<skill>/`. After approval, copy the skill folder there and edit the copy.
+--- replace
+Never edit a skill inside the installed plugin. Before approval, show its destination, `.opencode/skills/<skill>/` or `~/.config/opencode/skills/<skill>/`. After approval, copy the skill folder there and edit the copy. A skill on disk replaces a plugin skill with the same ID.
+--- end
+--- find
+hand to Cursor's built-in `create-skill` skill and run its draft / test / iterate loop.
+--- replace
+follow `playbooks/authoring-a-skill.md` in the **poteto-mode** skill.
+--- end
+--- find
+hand to `create-skill` and run its description-optimization loop.
+--- replace
+rewrite its description, then check that it triggers when it should.
+--- end
+--- find
+- `new skill via create-skill: <kebab-name>`: hand creation to `create-skill`. Do not invent the shape ad hoc.
+--- replace
+- `new skill: <kebab-name>`: create it per the same playbook. Do not invent the shape ad hoc.
+--- end
+
+=== skills/reflect/references/judgment-reviewer.md, skills/reflect/references/tooling-reviewer.md, skills/reflect/references/divergent-reviewer.md
+--- find
+shows a `Read` of its `SKILL.md` (under `.cursor/skills/`, `~/.cursor/skills/`, or `~/.cursor/plugins/`), a `Task` prompt naming its path, or a tool call (Shell, Grep, MCP, etc.)
+--- replace
+shows a `skill` tool call for it, a `read` of its `SKILL.md`, a `subagent` prompt naming it, or a tool call (shell, grep, MCP, and so on)
+--- end
+
+=== skills/reflect/references/synthesizer.md
+--- find
+<draft a new skill via create-skill>
+--- replace
+<draft a new skill>
+--- end
+
+=== skills/recall/SKILL.md
+--- from
+Transcripts live at `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`
+--- to
+Every line is one chat message.
+--- replace
+Your chats live in OpenCode's session store, not in files. `opencode session list --format json` lists this project's top-level sessions, newest first. `opencode session export <id>` prints one as JSON, with its messages in order. `opencode api session.list --param parentID=<id>` lists a session's subagents. Never read OpenCode's database directly.
+--- end
+--- find
+order candidates by real modification time (`ls -t`) and never by UUID name, grep the topic first
+--- replace
+order candidates by `time.updated` from the session list, export each to a scratch file outside the repo, grep the topic first
+--- end
+--- find
+cite chat findings by UUID
+--- replace
+cite chat findings by session ID
+--- end
+
+=== skills/automate-me/SKILL.md
+--- find
+Drafts or revises a personal -mode skill via create-skill + unslop,
+--- replace
+Drafts or revises a personal -mode skill with unslop,
+--- end
+--- find
+an inline mining pass (see step 1), Cursor's built-in `create-skill` (authoring), and the **unslop** skill (prose discipline).
+--- replace
+an inline mining pass (see step 1), the Authoring a skill playbook from the **poteto-mode** skill (authoring), and the **unslop** skill (prose discipline).
+--- end
+--- find
+Look recursively for `.cursor/skills/**/*-mode/SKILL.md` and `~/.cursor/skills/*-mode/SKILL.md` matching
+--- replace
+Look recursively for `.opencode/skills/**/*-mode/SKILL.md` and `~/.config/opencode/skills/**/*-mode/SKILL.md` matching
+--- end
+--- find
+Locate the active workspace's transcripts before fanning out. The system prompt names the workspace's `agent-transcripts/` directory. Use only that path. Don't glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.
+--- replace
+List this project's sessions with `opencode session list --format json` before fanning out, and give each slice its session IDs. Stay within this project's sessions, and never read OpenCode's database directly.
+--- end
+--- find
+Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides,
+--- replace
+Each slice mining subagent exports the sessions the parent provides with `opencode session export <id>`,
+--- end
+--- find
+Use Cursor's built-in `create-skill` skill to author the skill. Placement:
+--- replace
+Author the skill per `playbooks/authoring-a-skill.md` in the **poteto-mode** skill. Placement:
+--- end
+--- find
+trigger on their name + `/<handle>-mode` + "work in their style"
+--- replace
+trigger on their name + `@<handle>-mode` + "work in their style"
+--- end
+--- find
+- Frontmatter formatting: follow `create-skill`'s YAML rules. Keep `description`
+--- replace
+- Frontmatter formatting: keep `description`
+--- end
+--- find
+Apply the **unslop** skill and `create-skill`'s writing guidelines to every line.
+--- replace
+Apply the **unslop** skill to every line.
+--- end
+--- find
+A `create-skill`-style test/iterate benchmark loop isn't useful here.
+--- replace
+A test-and-iterate benchmark loop isn't useful here.
+--- end
+--- find
+- User wants a task-specific skill (not working conventions): `create-skill` alone, no mining required.
+--- replace
+- User wants a task-specific skill (not working conventions): the Authoring a skill playbook alone, no mining required.
+--- end
+
+=== skills/show-me-your-work/SKILL.md
+--- find
+Read this run's transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path). Don't glob across `~/.cursor/projects/*/`. That reads unrelated private chats.
+--- replace
+Export this run's session with `opencode session export "$OPENCODE_SESSION_ID"` into a scratch file outside the repo. Stay within this session.
+--- end
+
+=== skills/arena/SKILL.md
+--- from
+3. Pick the runners. Use the `arena runners` line
+--- to
+per the Subagents section of the **poteto-mode** skill.
+--- replace
+3. Pick the runners. Use the `arena runners` role: {{role:arena runners}}. Run one subagent per entry. If the `subagent` tool rejects a model, run that seat on the session model (omit `model`) and say so. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+--- end
+--- find
+Spawn all N subagents in one message with `run_in_background: true`, each with
+--- replace
+Spawn all N subagents in one message with `agent: "general"` and `background: true`, each with
+--- end
+--- from
+After all Phase B candidates complete, choose one model from the `arena cross-judge pool` line
+--- to
+Don't spawn it while candidates are still writing.
+--- replace
+After all Phase B candidates complete, choose one model from the `arena cross-judge pool` role: {{role:arena cross-judge pool}}. Spawn one judge with `agent: "explore"`, which can't edit files. The judge is never from the parent's family. A family is the model's vendor, not the provider that serves it, so `opencode/claude-opus-5-5` and `claude-agent/opus` are both Claude. Try the pool's entries from another family, in order. The session model never judges, because it is the parent's own. If the `subagent` tool rejects an entry, move to the next. If no entry runs, skip the judge, pick the base alone in Phase D, and say so. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
+--- end
+
+=== skills/swarm/SKILL.md
+--- from
+3. Pick the worker model from the `swarm workers` line
+--- to
+per the Subagents section of the **poteto-mode** skill.
+--- replace
+3. Pick the worker model from the `swarm workers` role: {{role:swarm workers}}. If the `subagent` tool rejects it, omit `model` and say so. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+--- end
+--- from
+Spawn all N workers in one message with `subagent_type: generalPurpose`
+--- to
+something on the user's computer.
+--- replace
+Spawn all N workers in one message with `agent: "general"`, `background: true`, and the step 3 model. A worker that writes, builds, or runs the app gets its own worktree. Create each with `tools.opencode.worktree_create` in `execute`, or with `git worktree add`, and put its absolute path in the brief. Tell the worker to work only there: absolute paths for file tools and `workdir` for the shell tool. Worktrees share this computer, so give each worker its own ports, and run one at a time any worker that needs a simulator or a single running app.
+--- end
+--- find
+When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.
+--- replace
+When a worker must start from a non-default pushed branch, tell it to check out that branch in its worktree first.
+--- end
+
+=== skills/architect/SKILL.md
+--- from
+Take the runners from the `architect runners` line
+--- to
+in the **arena** skill's Phase A.
+--- replace
+Take the runners from the `architect runners` role ({{role:architect runners}}), in place of the `arena runners` role. Rejected entries follow the runner rules in the **arena** skill's Phase A.
+--- end
+
+=== skills/interrogate/SKILL.md
+--- find
+Read the `interrogate reviewers` line in place of `arena runners`.
+--- replace
+Use the `interrogate reviewers` role ({{role:interrogate reviewers}}) in place of `arena runners`.
+--- end
+
+=== skills/no-comments/SKILL.md
+--- find
+1. Spawn `Task` with `subagent_type: "comment-sicko"`.
+--- replace
+1. Call the `subagent` tool with `agent: "comment-sicko"`.
+--- end
+
+=== skills/ketchup/SKILL.md
+--- find
+a chart or diagram from `/visualize`, or
+--- replace
+a chart or diagram you draw, or
+--- end
+--- find
+a `/visualize` chart for numbers
+--- replace
+a chart for numbers
+--- end
+
+=== skills/ketchup-video/SKILL.md
+--- find
+## Render
+
+--- replace
+## Render
+
+OpenCode replies can't embed video. Show the file with `tools.browser.preview` in `execute` when the desktop app is attached, and give its absolute path otherwise. Wherever this skill says to embed the video, do that.
+
+--- end
+
+=== agents/comment-sicko.md
+--- find
+If none exists, feed me the current diff against `main`.
+--- replace
+If none exists, feed me the current diff against the base branch.
+--- end
+
+=== skills/poteto-mode/SKILL.md
+--- find
+from a transcript, cloud-agent URL, or pushed branch.
+--- replace
+from a prior session or a pushed branch.
+--- end
+
+=== skills/poteto-mode/playbooks/bug-fix.md, skills/poteto-mode/playbooks/feature.md, skills/poteto-mode/playbooks/hillclimb.md, skills/poteto-mode/playbooks/multi-phase-plan.md, skills/poteto-mode/playbooks/perf-issue.md, skills/poteto-mode/playbooks/refactoring.md
+--- find
+ (default `grok-4.7-xhigh-fast`)
+--- replace
+--- end
+
+=== skills/why/SKILL.md
+--- find
+`model`: the `why investigators` line, default `grok-4.7-xhigh-fast`.
+--- replace
+`model`: the `why investigators` role.
+--- end
+--- find
+`model`: the `why synthesizer` line, default `claude-opus-5-5-xhigh`.
+--- replace
+`model`: the `why synthesizer` role.
+--- end
+
+=== skills/poteto-help/SKILL.md
+--- find
+do the work under it, and mention once that a Custom Mode keeps it on.
+--- replace
+do the work under it, and mention once that `/poteto-mode` keeps it on for the session.
+--- end
+--- find
+`https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
+--- replace
+`https://github.com/martinthommesen/opencode-pstack/blob/main/generated/` followed by its path.
+--- end
+--- find
+- No `~/.cursor/rules/pstack-models.mdc` means `/setup-pstack` hasn't run for this user, so every role uses its default model.
+--- replace
+- No `roles` under the plugin's `options` in `~/.config/opencode/opencode.json` (or `.jsonc`) means `/setup-pstack` hasn't run for this user, so every role runs on the session model.
+--- end
+--- find
+When the model rule is missing and it matters,
+--- replace
+When the roles are missing and it matters,
+--- end
+--- find
+add one line saying every role keeps its default model until they run `/setup-pstack`.
+--- replace
+add one line saying every role stays on the session model until they run `/setup-pstack`.
+--- end
+--- find
+1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
+--- replace
+1. Install with `opencode plugin add opencode-pstack` in a terminal.
+--- end
+--- find
+maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers
+--- replace
+maps a model to each role, proposes two OpenCode settings, and writes what the user approves to their config. It applies right away. Then it offers
+--- end
+--- find
+The [README](../../README.md) and
+--- replace
+The [README](../../../README.md) and
+--- end
+--- find
+A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model.
+--- replace
+A role set to `session` runs on the session's model, which saves tokens when the session runs on a cheaper model.
+--- end
+--- from
+pstack is built for Cursor, and it also installs in Claude Code
+--- to
+so those parts may not work there.
+--- replace
+This package is an unofficial OpenCode port of pstack. The [README](../../../README.md) says what differs from upstream.
+--- end
+--- from
+Whether `/poteto-mode` stays on depends on how the user starts it:
+--- to
+Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up.
+--- replace
+`/poteto-mode` switches the session to the `poteto` agent. It stays on until the user switches away with Tab, and compaction can't drop it. With a task after the command, it starts that task too.
+
+Link [OpenCode's agent docs](https://opencode.ai/docs/agents) when this comes up.
+--- end
+--- find
+| Run parallel checks over slices, or race workers, as cloud agents |
+--- replace
+| Run parallel checks over slices, or race workers |
+--- end
+--- find
+| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
+
+--- replace
+--- end
+--- from
+- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
+--- to
+- `/loop` and `/create-skill` are Cursor built-ins.
+--- replace
+- `/goal` is built into OpenCode, and pstack's long-run playbooks use it.
+--- end
+--- find
+Without `/poteto-mode`, a phrase such as "babysit this pr" can start Cursor's own skill for the same job instead. The Playbooks section
+--- replace
+The Playbooks section
+--- end
+--- find
+pstack has no planning skill. Cursor's Plan Mode works alongside it.
+--- replace
+pstack has no planning skill. OpenCode's `plan` agent works alongside it.
+--- end
+--- find
+Typing `/principle-<name>` still loads one on demand.
+--- replace
+Mentioning `@pstack-principle-<name>` still loads one on demand.
+--- end
+--- find
+| The mode stopped applying after a few turns | It was started with Enter. Start it as a Custom Mode, or start each task with `/poteto-mode`. |
+--- replace
+| The mode stopped applying | The session moved to another agent. Run `/poteto-mode`, or Tab back to `poteto`. |
+--- end
+--- find
+| A new model choice had no effect | The rule from `/setup-pstack` applies to new chats. Start one. |
+--- replace
+| A new model choice had no effect | Check that `/setup-pstack` wrote to the config this project uses. A project's own `opencode.json` can load the plugin with other options. |
+--- end
+--- find
+Give each agent its own worktree, or run them as cloud agents, which each get their own machine.
+--- replace
+Give each agent its own worktree.
+--- end
+--- find
+| `/loop` needs a check that can pass or fail, not a duration.
+--- replace
+| A goal needs a check that can pass or fail, not a duration.
+--- end
+
+=== skills/poteto-help/references/prompting.md
+--- find
+and give `/loop` that predicate.
+--- replace
+and give `/goal` that predicate.
+--- end
+
+=== skills/poteto-help/references/recipes.md
+--- find
+don't ask me before committing. /loop until done.
+--- replace
+don't ask me before committing. work under a goal until done.
+--- end
+
+=== docs/guide/02-poteto-mode.md
+--- find
+and a Custom Mode keeps `/poteto-mode` in context on every turn.
+--- replace
+and `/poteto-mode` stays on for the whole session.
+--- end
+--- find
+## Give parallel work its own machine
+--- replace
+## Give parallel work its own worktree
+--- end
+--- from
+The cleanest isolation is a [cloud subagent](https://cursor.com/docs/subagents#cloud-subagents).
+--- to
+When the work has to stay local, ask for a worktree up front:
+--- replace
+The fix is a worktree per agent. Worktrees still share your computer, so give each agent its own ports. Ask for one up front:
+--- end
+
+=== docs/guide/05-build-and-clean.md
+--- find
+ `/deslop` ships in the `cursor-team-kit` plugin, not in pstack. If you don't have it, ask for the same outcome in plain words: remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
+--- replace
+--- end
+
+=== docs/guide/07-overnight.md
+--- find
+an isolated worktree or cloud agent, and a decision log
+--- replace
+an isolated worktree, and a decision log
+--- end
+--- find
+/loop until done. if you're truly stuck
+--- replace
+work under a goal until done. if you're truly stuck
+--- end
+--- from
+- `/loop` is Cursor's built-in wake mechanism, not a pstack skill.
+--- to
+on events or a heartbeat.
+--- replace
+- "work under a goal" asks the agent to start OpenCode's built-in `/goal`. At the end of every turn, a reviewer checks the conversation against your finish condition and sends the agent back until it's met. The [Autonomous run playbook](../../skills/poteto-mode/playbooks/autonomous-run.md) sets that up, and it uses background watchers for events and heartbeats. You can also type `/goal` yourself.
+--- end
+--- find
+or restart Cursor.
+--- replace
+or restart OpenCode.
+--- end
+--- from
+A [Cursor Project](https://cursor.com/blog/projects) gives one coordinator agent
+--- to
+have it answer open questions with prototypes before it asks you.
+--- replace
+One OpenCode session can act as a coordinator. The coordinator doesn't write code. It directs subagents, each in its own worktree, which is the shape the Orchestrate playbook expects. Start your prompts to the coordinator with `/poteto-mode`, and the subagents it spawns follow the playbooks. The work runs on your computer, so keep it awake and the OpenCode service running. A background wait doesn't outlive a service restart, so check on long runs after one.
+
+A few habits help:
+
+- Give each body of work its own session, such as a feature, a migration, a perf push, or a tech-debt cleanup. Several can run side by side in their own worktrees.
+- Give each PR a verification swarm before it merges, and let Autopilot-stack or Autopilot-full carry the queue.
+- Ask the coordinator for a plan backed by data, and have it answer open questions with prototypes before it asks you.
+--- end
+--- find
+One prompt can carry a whole Project, from research through execution:
+--- replace
+One prompt can carry a whole program, from research through execution:
+--- end
+--- from
+pstack ships this as a dormant [automation pack](../../automations/benny/README.md)
+--- to
+and name the target repository to set it up.
+--- replace
+This port doesn't ship upstream's automation pack, because it runs on a scheduler OpenCode doesn't have. To build your own line, have your scheduler or CI run `opencode run` for each stage.
+--- end
+--- find
+Give `/loop` a predicate that can pass or fail.
+--- replace
+Give `/goal` a predicate that can pass or fail.
+--- end
+
+=== docs/guide/09-make-it-yours.md
+--- find
+through Cursor's built-in `create-skill` flow, runs the draft
+--- replace
+through the [Authoring a skill playbook](../../skills/poteto-mode/playbooks/authoring-a-skill.md), runs the draft
+--- end
+--- find
+which routes through Cursor's built-in `create-skill`, validates the frontmatter
+--- replace
+which validates the frontmatter
+--- end
+--- from
+## Build a bot UI with `/make-bot-ui`
+--- to
+**Pitfall:** don't edit a skill mid-task
+--- replace
+**Pitfall:** don't edit a skill mid-task
+--- end
+
+=== docs/guide/10-recipes-and-pitfalls.md
+--- from
+![She tastes a finished dish while robots cook from a recipe box
+--- to
+(./images/recipes.jpg)
+
+--- replace
+--- end
+--- find
+gives `/loop` nothing to check.
+--- replace
+gives `/goal` nothing to check.
+--- end
+--- find
+Run them as cloud agents, or say "own worktree per attempt".
+--- replace
+Say "own worktree per attempt".
+--- end
+--- from
+- **Treating `auto` as a model slug.**
+--- to
+[Setup](./01-setup.md) covers the roles.
+--- replace
+- **Treating `session` as a model.** `session` means "omit the model field so the subagent runs on the session's model." [Setup](./01-setup.md) covers the roles.
+--- end

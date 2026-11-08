@@ -1,0 +1,46 @@
+{
+  "name": "opencode-pstack",
+  "version": "0.1.0",
+  "description": "An unofficial OpenCode port of pstack: rigorous agent workflows you can parallelize with confidence.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Martin Lammetun Thommesen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/martinthommesen/opencode-pstack.git"
+  },
+  "homepage": "https://github.com/martinthommesen/opencode-pstack#readme",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "pstack",
+    "poteto-mode",
+    "agent-skills",
+    "subagents"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "generated",
+    "!generated/skills/pstack-statechart/scripts/test",
+    "!generated/skills/pstack-poteto-mode/scripts/**/*.test.ts",
+    "!generated/skills/pstack-poteto-mode/scripts/watch-pr/fakes.test-helper.ts",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "sync": "node sync/sync.mjs",
+    "sync:check": "node sync/sync.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
