@@ -7,7 +7,7 @@ pstack is about writing less code of higher quality, and being able to trust an 
 ## Install
 
 ```sh
-opencode plugin add github:martinthommesen/opencode-pstack
+opencode plugin add opencode-pstack
 ```
 
 Then, in a session:
@@ -46,7 +46,7 @@ Until you run `/setup-pstack`, every role uses your session's model. The plugin 
 {
   "plugins": [
     {
-      "package": "github:martinthommesen/opencode-pstack",
+      "package": "opencode-pstack",
       "options": {
         "budget": "large",
         "roles": {

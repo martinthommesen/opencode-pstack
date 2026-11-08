@@ -7,7 +7,7 @@ In this page you install the plugin, pick which models pstack uses, and run your
 In a terminal, run:
 
 ```text
-opencode plugin add github:martinthommesen/opencode-pstack
+opencode plugin add opencode-pstack
 ```
 
 OpenCode adds the plugin to your global config and reloads. Nothing changes until you run a pstack command.

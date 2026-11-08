@@ -630,7 +630,7 @@ add one line saying every role stays on the session model until they run `/setup
 --- find
 1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
 --- replace
-1. Install with `opencode plugin add github:martinthommesen/opencode-pstack` in a terminal.
+1. Install with `opencode plugin add opencode-pstack` in a terminal.
 --- end
 --- find
 maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers

@@ -35,7 +35,7 @@ When the roles are missing and it matters, ask whether the user wants to pick a 
 
 ## Get set up
 
-1. Install with `opencode plugin add github:martinthommesen/opencode-pstack` in a terminal.
+1. Install with `opencode plugin add opencode-pstack` in a terminal.
 2. Run [`/setup-pstack`](../pstack-setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, proposes two OpenCode settings, and writes what the user approves to their config. It applies right away. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `/poteto-mode`, a goal, and a check that can pass or fail.
 
