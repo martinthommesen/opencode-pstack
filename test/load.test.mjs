@@ -62,6 +62,14 @@ describe("plugin load", () => {
     assert.match(arena.content, /`arena runners` role: `acme\/judge-1#xhigh`, `acme\/code-1#high`/)
   })
 
+  test("tells the model that hidden skills load through the tool", async () => {
+    const skills = await server.get("/api/skill", defaults)
+    const arena = skills.find((skill) => skill.id === "pstack-arena")
+    assert.match(arena.content, /even though most aren't in the advertised list/)
+    const agents = await server.get("/api/agent", defaults)
+    assert.match(agents.find((agent) => agent.id === "poteto").system, /even though most aren't in the advertised list/)
+  })
+
   test("creates the three agents with the right modes", async () => {
     const agents = await server.get("/api/agent", defaults)
     const mode = (id) => agents.find((agent) => agent.id === id)?.mode

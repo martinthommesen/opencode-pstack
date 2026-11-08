@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Poteto mode
 
-Bundled skills have IDs that start with `pstack-`. Load one with the `skill` tool. `poteto-agent` delegates already carry this text in their system prompt, so never paste it or its path into a brief.
+Bundled skills have IDs that start with `pstack-`. Load one with the `skill` tool, even though most aren't in the advertised list. Don't read them from disk, because a skill's roles are only filled in when it loads through the tool. `poteto-agent` delegates already carry this text in their system prompt, so never paste it or its path into a brief.
 
 ## Non-negotiables
 

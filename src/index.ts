@@ -84,7 +84,7 @@ export default Plugin.define({
       for (const skill of manifest.skills) {
         const body = render(bodyOf(skill.path))
         const content = body.replaceAll(skill.id, "").includes("pstack-")
-          ? `Names that start with \`pstack-\` are skills in this plugin. Load one with the \`skill\` tool.\n\n${body}`
+          ? `Names that start with \`pstack-\` are skills in this plugin. Load one with the \`skill\` tool, even though most aren't in the advertised list. Don't read them from disk.\n\n${body}`
           : body
         editor.add({
           id: Skill.ID.make(skill.id),

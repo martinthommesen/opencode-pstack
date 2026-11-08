@@ -107,17 +107,16 @@ function settlePrompts(sessionIDs, policy, record) {
 }
 
 function firstChoices(form) {
-  const answers = {}
-  const fields = Array.isArray(form.fields) ? form.fields : Object.entries(form.fields).map(([key, value]) => ({ key, ...value }))
-  for (const field of fields) {
-    const key = field.key ?? field.id ?? field.name
-    const options = field.options ?? field.items?.options ?? []
-    const first = options[0]?.value ?? options[0]?.id ?? options[0]?.label ?? ""
-    if (field.type === "multiselect" || field.multiple) answers[key] = first ? [first] : []
-    else if (field.type === "boolean") answers[key] = true
-    else answers[key] = first
+  const answer = {}
+  for (const field of form.fields) {
+    const options = field.options ?? []
+    const preferred = options.find((option) => /large|recommended|accept|approve|yes/i.test(`${option.label} ${option.description ?? ""}`)) ?? options[0]
+    const value = preferred?.value ?? preferred?.label ?? ""
+    if (field.type === "multiselect") answer[field.key] = value ? [value] : []
+    else if (field.type === "boolean") answer[field.key] = true
+    else answer[field.key] = value || "Accept what you recommend."
   }
-  return { answers }
+  return { answer }
 }
 
 async function waitForRun(sessionID, limits, policy, record) {

@@ -4,7 +4,7 @@ This file holds sentence-level changes to upstream text. The format is documente
 --- find
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
 --- replace
-Bundled skills have IDs that start with `pstack-`. Load one with the `skill` tool. `poteto-agent` delegates already carry this text in their system prompt, so never paste it or its path into a brief.
+Bundled skills have IDs that start with `pstack-`. Load one with the `skill` tool, even though most aren't in the advertised list. Don't read them from disk, because a skill's roles are only filled in when it loads through the tool. `poteto-agent` delegates already carry this text in their system prompt, so never paste it or its path into a brief.
 --- end
 --- find
 Cite only principles whose leaf SKILL.md you read this session.

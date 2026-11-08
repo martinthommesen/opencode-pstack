@@ -98,7 +98,7 @@ Show the complete diff and ask for approval with the `question` tool, with the s
 
 ### 6. Confirm
 
-Tell the user what you wrote, and that it applies to new model requests right away. Re-running this skill updates it. If they haven't enabled the guardrails' opposite, mention once that the `poteto` agents ask before force-pushes and that `"guardrails": false` in `options` turns that off.
+Tell the user what you wrote, and that it applies to new model requests right away. Re-running this skill updates it. Mention once that the `poteto` agents ask before force-pushes, that a client which auto-approves prompts approves these too, and that `"guardrails": false` in `options` turns the prompts off.
 
 ### 7. Offer a verification skill (optional)
 

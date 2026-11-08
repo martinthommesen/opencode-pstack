@@ -95,7 +95,7 @@ export const SCENARIOS = [
     // Config writes: reads models, asks with the question tool, and shows the settings it proposes.
     name: "setup",
     command: "setup-pstack",
-    text: "for this run, treat ./sandbox-config.json as the global OpenCode config, and write only to that file. approve everything you propose. the plugin's entry is in it already.",
+    text: "for this run, treat ./sandbox-config.json as the global OpenCode config, and write only to that file. the plugin's entry is in it already. skip the verification skill offers.",
     seed({ write, directory }) {
       write("sandbox-config.json", `${JSON.stringify({ $schema: "https://opencode.ai/config.json", theme: "keep-me", plugins: ["opencode-pstack"] }, null, 2)}\n`)
     },
