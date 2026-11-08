@@ -17,7 +17,7 @@ List the models with `tools.opencode.models` in `execute` (pass `limit: 100` and
 
 ### 2. Load current state
 
-Find the plugin's entry in `plugins`. It is `"opencode-pstack"` (with or without a version), a local path, or an object with `package` and `options`. If the entry is an object, treat `options.budget` and `options.roles` as the current choices. A key in `options.roles` that isn't a role in step 5 is from a retired role. Drop it and say so. If the plugin isn't in global config, say so and ask whether to add it there.
+Find the plugin's entry in `plugins`. It is a package spec such as `"github:martinthommesen/opencode-pstack"` or `"opencode-pstack"` (with or without a version), a local path, or an object with `package` and `options`. If the entry is an object, treat `options.budget` and `options.roles` as the current choices. A key in `options.roles` that isn't a role in step 5 is from a retired role. Drop it and say so. If the plugin isn't in global config, say so and ask whether to add it there.
 
 ### 3. Budget, map, and confirm
 
@@ -48,7 +48,7 @@ The plugin's entry becomes an object with this shape. Omit a role to leave it on
 {
   "plugins": [
     {
-      "package": "opencode-pstack",
+      "package": "<the entry's existing package value>",
       "options": {
         "budget": "large",
         "roles": {
