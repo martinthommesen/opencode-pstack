@@ -2,7 +2,7 @@
 // release: it is also the canary for behavior the docs don't promise, such as `update` creating agents.
 
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { after, before, describe, test } from "node:test"
 import { REPO, createProject, startIsolatedServer } from "./harness.mjs"
@@ -119,6 +119,21 @@ describe("plugin load", () => {
       if (skill.command) assert.ok(commands.includes(skill.command), `missing /${skill.command}`)
     }
     assert.ok(!commands.some((name) => name.startsWith("principle-") || name.startsWith("pstack-")))
+  })
+
+  test("applies a config change without a restart, which /setup-pstack relies on", async () => {
+    const directory = createProject(server.home)
+    await server.waitForPlugin(directory)
+    const swarmText = async () => (await server.get("/api/skill", directory)).find((skill) => skill.id === "pstack-swarm")?.content ?? ""
+    assert.match(await swarmText(), /`swarm workers` role: the session model/)
+    writeFileSync(join(directory, "opencode.json"), JSON.stringify({ plugins: [{ package: REPO, options: { roles: { "swarm workers": "acme/after-reload#high" } } }] }))
+    let text = ""
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 250))
+      text = await swarmText()
+      if (text.includes("acme/after-reload#high")) break
+    }
+    assert.match(text, /`swarm workers` role: `acme\/after-reload#high`/)
   })
 
   test("keeps OpenCode's built-in goal command, which the long-run playbooks use", async () => {
