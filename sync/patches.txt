@@ -853,3 +853,24 @@ Say "own worktree per attempt".
 --- replace
 - **Treating `session` as a model.** `session` means "omit the model field so the subagent runs on the session's model." [Setup](./01-setup.md) covers the roles.
 --- end
+
+=== skills/control-ui/SKILL.md
+--- find
+- Creating before/after evidence for `verify-this`.
+--- replace
+- Creating before/after evidence for a change.
+--- end
+
+=== skills/deslop/SKILL.md
+--- find
+Check the diff against main and remove
+--- replace
+Check the diff against the base branch and remove
+--- end
+
+=== skills/why/references/source-playbook.md
+--- find
+The why skill spawns
+--- replace
+The `why` skill spawns
+--- end

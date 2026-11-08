@@ -56,6 +56,20 @@ export async function startIsolatedServer() {
       const body = await response.json()
       return body.data ?? body
     },
+    async getRaw(path) {
+      const response = await fetch(`${url}${path}`, { headers })
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}: ${await response.text()}`)
+      const body = await response.json()
+      return body.data ?? body
+    },
+    async post(path, data) {
+      const response = await fetch(`${url}${path}`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(data) })
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}: ${await response.text()}`)
+      const text = await response.text()
+      if (!text) return undefined
+      const body = JSON.parse(text)
+      return body.data ?? body
+    },
     /** A location's plugins load in the background after its first request. */
     async waitForPlugin(directory) {
       const deadline = Date.now() + 60_000
