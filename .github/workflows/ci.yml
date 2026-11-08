@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Catches an OpenCode release that breaks behavior the docs don't promise.
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        opencode: ["2.2.6", "latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global @opencode/cli@${{ matrix.opencode }}
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run sync:check
+      - run: npm test

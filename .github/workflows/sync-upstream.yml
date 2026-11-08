@@ -1,0 +1,73 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - id: sync
+        name: Regenerate from upstream main
+        shell: bash
+        run: |
+          if node sync/sync.mjs --ref main 2> sync-problems.txt; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open a PR with the update
+        if: steps.sync.outputs.ok == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f sync-problems.txt
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Already up to date."
+            exit 0
+          fi
+          commit=$(node -p "require('./UPSTREAM.json').commit.slice(0, 7)")
+          branch="sync-upstream-$commit"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "A PR for $commit already exists."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A
+          git commit -m "Sync generated/ with upstream $commit"
+          git push origin "$branch"
+          gh pr create --title "Sync with upstream $commit" --body "Regenerated from cursor/plugins at \`$commit\`. Review the diff, run the scenarios if the mode or a routed skill changed, then merge and publish."
+      - name: Open an issue when upstream needs a human
+        if: steps.sync.outputs.ok == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream sync needs review"
+          if [ -n "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')" ]; then
+            echo "An open issue already tracks this."
+            exit 0
+          fi
+          {
+            echo "The upstream sync stopped, so \`generated/\` wasn't changed. Upstream may have reworded a patched sentence or added a Cursor term the rules don't map."
+            echo
+            echo '```text'
+            head -c 60000 sync-problems.txt
+            echo '```'
+          } > issue-body.md
+          gh issue create --title "$title" --body-file issue-body.md
